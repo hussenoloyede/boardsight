@@ -1,0 +1,204 @@
+{
+  "threshold": 0.45,
+  "all": {
+    "per_class": {
+      "open": {
+        "defects": 659,
+        "precision": 0.9716840536512668,
+        "recall": 0.9893778452200304,
+        "average_precision": 0.988293289969552
+      },
+      "short": {
+        "defects": 478,
+        "precision": 0.9812108559498957,
+        "recall": 0.9832635983263598,
+        "average_precision": 0.9861100414167819
+      },
+      "mousebite": {
+        "defects": 586,
+        "precision": 0.9779286926994907,
+        "recall": 0.9829351535836177,
+        "average_precision": 0.9844631804872713
+      },
+      "spur": {
+        "defects": 483,
+        "precision": 0.991578947368421,
+        "recall": 0.9751552795031055,
+        "average_precision": 0.9771027973501752
+      },
+      "spurious copper": {
+        "defects": 464,
+        "precision": 0.9935344827586207,
+        "recall": 0.9935344827586207,
+        "average_precision": 0.9945828740269219
+      },
+      "pin hole": {
+        "defects": 470,
+        "precision": 0.9957537154989384,
+        "recall": 0.997872340425532,
+        "average_precision": 0.9982843298984894
+      }
+    },
+    "images": 500,
+    "defects": 3140,
+    "found": 3099,
+    "missed": 41,
+    "false_alarms": 50,
+    "precision": 0.9841219434741187,
+    "recall": 0.9869426751592356,
+    "f1": 0.9855302909842582,
+    "mean_average_precision": 0.9881394188581986
+  },
+  "stricter_overlap_0.5": {
+    "per_class": {
+      "open": {
+        "defects": 659,
+        "precision": 0.9687034277198212,
+        "recall": 0.9863429438543247,
+        "average_precision": 0.9835181019616905
+      },
+      "short": {
+        "defects": 478,
+        "precision": 0.9728601252609603,
+        "recall": 0.9748953974895398,
+        "average_precision": 0.9702905025042958
+      },
+      "mousebite": {
+        "defects": 586,
+        "precision": 0.969439728353141,
+        "recall": 0.9744027303754266,
+        "average_precision": 0.9732011121580489
+      },
+      "spur": {
+        "defects": 483,
+        "precision": 0.991578947368421,
+        "recall": 0.9751552795031055,
+        "average_precision": 0.9771027973501752
+      },
+      "spurious copper": {
+        "defects": 464,
+        "precision": 0.9913793103448276,
+        "recall": 0.9913793103448276,
+        "average_precision": 0.9912349267154722
+      },
+      "pin hole": {
+        "defects": 470,
+        "precision": 0.9957537154989384,
+        "recall": 0.997872340425532,
+        "average_precision": 0.9961656858306929
+      }
+    },
+    "images": 500,
+    "defects": 3140,
+    "found": 3087,
+    "missed": 53,
+    "false_alarms": 62,
+    "precision": 0.9803112099079073,
+    "recall": 0.9831210191082802,
+    "f1": 0.9817141039910956,
+    "mean_average_precision": 0.9819188544200625
+  },
+  "board_designs_seen_in_training": {
+    "per_class": {
+      "open": {
+        "defects": 212,
+        "precision": 0.9417040358744395,
+        "recall": 0.9905660377358491,
+        "average_precision": 0.9790273217769571
+      },
+      "short": {
+        "defects": 160,
+        "precision": 0.9693251533742331,
+        "recall": 0.9875,
+        "average_precision": 0.9875
+      },
+      "mousebite": {
+        "defects": 210,
+        "precision": 0.966183574879227,
+        "recall": 0.9523809523809523,
+        "average_precision": 0.9563475499281708
+      },
+      "spur": {
+        "defects": 170,
+        "precision": 0.9817073170731707,
+        "recall": 0.9470588235294117,
+        "average_precision": 0.9524712572773953
+      },
+      "spurious copper": {
+        "defects": 148,
+        "precision": 0.9931506849315068,
+        "recall": 0.9797297297297297,
+        "average_precision": 0.9862116069365312
+      },
+      "pin hole": {
+        "defects": 145,
+        "precision": 1.0,
+        "recall": 0.993103448275862,
+        "average_precision": 1.0
+      }
+    },
+    "images": 168,
+    "defects": 1045,
+    "found": 1018,
+    "missed": 27,
+    "false_alarms": 29,
+    "precision": 0.9723018147086915,
+    "recall": 0.9741626794258373,
+    "f1": 0.9732313575525813,
+    "mean_average_precision": 0.9769262893198425
+  },
+  "board_designs_never_seen": {
+    "per_class": {
+      "open": {
+        "defects": 447,
+        "precision": 0.9866071428571429,
+        "recall": 0.9888143176733781,
+        "average_precision": 0.994129053298453
+      },
+      "short": {
+        "defects": 318,
+        "precision": 0.9873417721518988,
+        "recall": 0.9811320754716981,
+        "average_precision": 0.9853244822939493
+      },
+      "mousebite": {
+        "defects": 376,
+        "precision": 0.9842931937172775,
+        "recall": 1.0,
+        "average_precision": 1.0
+      },
+      "spur": {
+        "defects": 313,
+        "precision": 0.9967845659163987,
+        "recall": 0.9904153354632588,
+        "average_precision": 0.9903845166062275
+      },
+      "spurious copper": {
+        "defects": 316,
+        "precision": 0.9937106918238994,
+        "recall": 1.0,
+        "average_precision": 0.9984610731812662
+      },
+      "pin hole": {
+        "defects": 325,
+        "precision": 0.9938837920489296,
+        "recall": 1.0,
+        "average_precision": 0.9975365738555922
+      }
+    },
+    "images": 332,
+    "defects": 2095,
+    "found": 2081,
+    "missed": 14,
+    "false_alarms": 21,
+    "precision": 0.9900095147478591,
+    "recall": 0.9933174224343675,
+    "f1": 0.9916607100309744,
+    "mean_average_precision": 0.9943059498725814
+  },
+  "opencv_step_alone": {
+    "defects_located": 0.9939490445859872,
+    "false_candidates_per_image": 42.804
+  },
+  "milliseconds_per_image": 57.84944997867569
+}

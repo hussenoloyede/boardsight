@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>BoardSight</title>
+<style>
+:root {
+  --paper: #eef0f4; --card: #fff; --ink: #171a24; --soft: #545b6e; --line: #d3d8e2; --edge: #7d8497;
+  --main: #3a3f9e; --main-dark: #2a2e78; --pale: #e8e9f8; --found: #b8184b; --label: #0a7d55;
+  --radius: 8px; --gap: 16px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, p, ol { margin: 0; padding: 0; }
+h1 { font-size: 20px; letter-spacing: -.01em; }
+h2 { font-size: 16px; }
+h3 { font-size: 15px; }
+.soft { color: var(--soft); }
+.small { font-size: 14px; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #d18f00; outline-offset: 2px; }
+
+header { background: var(--card); border-bottom: 1px solid var(--line); padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 0 16px; align-items: baseline; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--gap); min-width: 0; }
+.head { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: center; }
+
+/* Phones: one column, in reading order. */
+main { display: grid; gap: var(--gap); padding: var(--gap) 20px; max-width: 1640px; margin: 0 auto; grid-template-columns: minmax(0, 1fr); }
+#board { display: flex; flex-direction: column; gap: 12px; }
+#defects { display: flex; flex-direction: column; gap: 12px; }
+/* Tablets and small laptops: board beside defects. */
+@media (min-width: 760px) {
+  main { grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); }
+  #samples, #upload { grid-column: 1 / -1; }
+}
+/* Laptops and up: three columns that fit the window, so the board is never below the fold. */
+@media (min-width: 1100px) {
+  main { grid-template: "samples board defects" auto "upload board defects" 1fr / 292px minmax(0, 1fr) 372px; min-height: max(640px, calc(100vh - 53px)); }
+  #samples { grid-area: samples; } #upload { grid-area: upload; } #board { grid-area: board; } #defects { grid-area: defects; }
+  #view, #list { flex: 1 1 0; min-height: 0; }
+  #list { overflow-y: auto; }
+}
+
+button { font: inherit; cursor: pointer; color: inherit; }
+.primary { width: 100%; min-height: 44px; font-weight: 600; border-radius: 6px; border: 1px solid var(--main); background: var(--main); color: #fff; }
+.primary:hover { background: var(--main-dark); }
+.primary:disabled { opacity: .55; cursor: default; }
+
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-top: 10px; }
+.thumbs button { background: none; border: 2px solid var(--line); border-radius: 6px; padding: 3px 3px 2px; font-size: 13px; }
+.thumbs button:hover { background: var(--pale); }
+.thumbs button[aria-pressed=true] { border-color: var(--main); background: var(--pale); font-weight: 600; }
+.thumbs img { display: block; width: 100%; border-radius: 3px; }
+
+#upload form { display: grid; gap: 10px; margin-top: 6px; }
+/* The real file input covers the whole slot, so clicking and dropping both work without extra code. */
+.slot { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 10px; align-items: center; min-height: 60px; padding: 7px; border: 1px dashed var(--edge); border-radius: 6px; }
+.slot:hover { background: var(--pale); border-color: var(--main); }
+.slot:focus-within { outline: 3px solid #d18f00; outline-offset: 2px; }
+.slot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.slot img, .slot svg { width: 44px; height: 44px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+.slot b { display: block; font-weight: 600; }
+.slot .file { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.error { color: var(--found); font-weight: 600; }
+
+.switch { display: flex; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
+.switch button { min-height: 44px; padding: 0 18px; border: 0; background: var(--card); font-weight: 600; }
+.switch button:hover { background: var(--pale); }
+.switch button[aria-pressed=true] { background: var(--main); color: #fff; }
+.switch button:focus-visible { outline-offset: -4px; }
+#view { display: block; width: 100%; border: 1px solid var(--line); background: var(--paper); border-radius: 4px; }
+#view .hit { cursor: pointer; }
+#view text { font: 700 15px "Segoe UI", system-ui, sans-serif; fill: #fff; }
+.key { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: center; min-height: 44px; }
+.key span, .key label { display: flex; align-items: center; gap: 8px; }
+.key label { min-height: 44px; cursor: pointer; }
+.key input { width: 20px; height: 20px; margin: 0; accent-color: var(--main); }
+.key i { width: 18px; height: 14px; border: 3px solid var(--found); }
+.key i.dashed { border: 2px dashed var(--label); }
+
+#limit { display: block; width: 100%; height: 32px; margin: 0; accent-color: var(--main); }
+label.name { font-weight: 600; }
+#list { list-style: none; border-top: 1px solid var(--line); }
+#list button { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; min-height: 44px; padding: 0 10px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); }
+#list button:hover { background: var(--pale); }
+#list button[aria-pressed=true] { background: var(--pale); box-shadow: inset 3px 0 var(--main); font-weight: 600; }
+#list button:focus-visible { outline-offset: -3px; }
+#list li.soft { padding: 12px 0; }
+#list .num { background: var(--found); color: #fff; border-radius: 4px; text-align: center; font-size: 13px; font-weight: 700; line-height: 22px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0; }
+.pair figure { margin: 0; }
+.pair svg { display: block; width: 100%; aspect-ratio: 1.25; border: 1px solid var(--line); background: var(--paper); border-radius: 4px; }
+</style>
+</head>
+<body>
+<header><h1>BoardSight</h1><p class="soft">Compares a bare circuit board with a good reference, then finds and names each defect.</p></header>
+<main>
+  <section class="card" id="samples"><h2>Sample boards</h2><div class="thumbs" id="thumbs"></div></section>
+
+  <section class="card" id="board">
+    <div class="head">
+      <div><h2 id="title">Board</h2><p class="soft small" id="about"></p></div>
+      <div class="switch" role="group" aria-label="Image shown">
+        <button type="button" id="showboard" aria-pressed="true">Board</button><button type="button" id="showreference" aria-pressed="false">Reference</button>
+      </div>
+    </div>
+    <svg id="view" role="img" aria-label="Board image"></svg>
+    <div class="key small">
+      <span><i></i>Found by BoardSight</span>
+      <label id="truthbox"><input type="checkbox" id="truth"><i class="dashed"></i><span id="truthname"></span></label>
+    </div>
+  </section>
+
+  <section class="card" id="defects">
+    <div class="head"><h2>Defects</h2><p class="soft" id="count" aria-live="polite"></p></div>
+    <div>
+      <label class="name" for="limit">Confidence of at least <span id="limitv"></span></label>
+      <input type="range" id="limit" step="0.05" max="0.95">
+      <p class="soft small" id="limitnote"></p>
+    </div>
+    <ol id="list"></ol>
+    <div id="close">
+      <h3 id="closename"></h3>
+      <div class="pair small soft">
+        <figure><svg id="closeboard" role="img" aria-label="Close-up of the board"></svg><figcaption>Board</figcaption></figure>
+        <figure><svg id="closereference" role="img" aria-label="Close-up of the reference"></svg><figcaption>Reference</figcaption></figure>
+      </div>
+      <p class="small" id="closetext"></p>
+    </div>
+  </section>
+
+  <section class="card" id="upload">
+    <h2>Your own board</h2>
+    <form id="form">
+      <p class="soft small">Two black and white JPG or PNG images of the same area and size, with copper in black. 64 to 2,000 pixels a side.</p>
+      <label class="slot"><svg aria-hidden="true"></svg><span><b>Board image</b><span class="file soft small">Choose or drop a file</span></span><input type="file" id="f1" accept="image/png,image/jpeg" required></label>
+      <label class="slot"><svg aria-hidden="true"></svg><span><b>Reference image</b><span class="file soft small">Choose or drop a file</span></span><input type="file" id="f2" accept="image/png,image/jpeg" required></label>
+      <button class="primary" id="send">Inspect board</button>
+      <p class="error small" id="problem" role="alert" hidden></p>
+    </form>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const percent = x => (x * 100).toFixed(1).replace(/\.0$/, "") + "%";
+const capital = s => s[0].toUpperCase() + s.slice(1);
+
+let setup;                 // sample list and threshold, from /api/setup
+let result;                // the last inspection
+let images = {};           // addresses of its two images: board and reference
+let chosen = 0;            // which defect is selected
+let side = "board";        // which of the two images is on screen
+
+function html(tag, text, className) {
+  const e = document.createElement(tag);
+  if (text != null) e.textContent = text;
+  if (className) e.className = className;
+  return e;
+}
+function svg(parent, tag, attributes, text) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attributes) e.setAttribute(k, attributes[k]);
+  if (text != null) e.textContent = text;
+  parent.append(e);
+  return e;
+}
+// The reference can sit a few pixels off, so it is moved back to line up with the board.
+function picture(parent, which) {
+  const [dx, dy] = which === "reference" ? result.shift : [0, 0];
+  svg(parent, "image", { href: images[which], x: -dx, y: -dy, width: result.width, height: result.height });
+}
+
+function draw() {
+  const limit = +$("limit").value;
+  $("limitv").textContent = Math.round(limit * 100) + "%";
+  if (!result) return;
+  const found = result.defects.filter(d => d.confidence >= limit - 1e-9);
+  if (chosen >= found.length) chosen = 0;
+  $("count").textContent = found.length + " found";
+  $("showboard").setAttribute("aria-pressed", side === "board");
+  $("showreference").setAttribute("aria-pressed", side === "reference");
+  drawBoard(found);
+  drawList(found);
+  drawClose(found[chosen]);
+}
+
+function drawBoard(found) {
+  const view = $("view");
+  view.replaceChildren();
+  view.setAttribute("viewBox", `0 0 ${result.width} ${result.height}`);
+  view.setAttribute("aria-label", side === "board" ? `Board image with ${found.length} defects marked` : "Reference image");
+  picture(view, side);
+  const u = Math.max(result.width, result.height) / 640; // keeps lines and text the same size on any image
+  if ($("truth").checked && result.labels) for (const { box: [a, b, c, d] } of result.labels)
+    svg(view, "rect", { x: a, y: b, width: c - a, height: d - b, fill: "none", stroke: "#0a7d55", "stroke-width": 3 * u, "stroke-dasharray": `${7 * u} ${5 * u}` });
+  // The selected defect is drawn last, so nothing covers its name.
+  const order = found.map((_, i) => i).sort((i, j) => (i === chosen) - (j === chosen));
+  for (const i of order) {
+    const [a, b, c, d] = found[i].box, on = i === chosen;
+    const g = svg(view, "g", { class: "hit" });
+    g.onclick = () => { chosen = i; draw(); };
+    svg(g, "rect", { x: a, y: b, width: c - a, height: d - b, fill: "transparent", stroke: "#b8184b", "stroke-width": (on ? 5 : 3) * u });
+    const tag = svg(g, "rect", { fill: "#b8184b", height: 20 * u, rx: 3 * u });
+    const name = svg(g, "text", { style: `font-size:${15 * u}px` }, on ? `${i + 1} ${capital(found[i].kind)}` : i + 1);
+    const wide = name.getComputedTextLength() + 10 * u;
+    const x = Math.max(0, Math.min(a - 1.5 * u, result.width - wide));
+    const y = b > 22 * u ? b - 21 * u : Math.min(d + u, result.height - 20 * u);
+    tag.setAttribute("x", x); tag.setAttribute("y", y); tag.setAttribute("width", wide);
+    name.setAttribute("x", x + 5 * u); name.setAttribute("y", y + 15.5 * u);
+  }
+}
+
+function drawList(found) {
+  const focused = $("list").contains(document.activeElement);
+  $("list").replaceChildren();
+  if (!found.length) $("list").append(html("li", "No defect at this confidence.", "soft"));
+  found.forEach((d, i) => {
+    const item = html("li"), row = html("button");
+    row.type = "button";
+    row.setAttribute("aria-pressed", i === chosen);
+    row.append(html("span", i + 1, "num"), html("span", capital(d.kind)), html("span", Math.round(d.confidence * 100) + "%"));
+    row.onclick = () => { chosen = i; draw(); };
+    item.append(row);
+    $("list").append(item);
+    if (i === chosen && focused) row.focus();
+  });
+}
+
+function drawClose(defect) {
+  $("close").hidden = !defect;
+  if (!defect) return;
+  const [a, b, c, d] = defect.box;
+  const h = Math.max(1.7 * (d - b), 1.7 * (c - a) / 1.25), w = 1.25 * h;
+  const frame = `${(a + c - w) / 2} ${(b + d - h) / 2} ${w} ${h}`;
+  $("closename").textContent = "Close-up of " + (chosen + 1);
+  $("closetext").textContent = setup.explain[defect.kind];
+  for (const which of ["board", "reference"]) {
+    const box = $("close" + which);
+    box.replaceChildren();
+    box.setAttribute("viewBox", frame);
+    picture(box, which);
+  }
+}
+
+async function ask(url, options) {
+  const reply = await fetch(url, options), body = await reply.json().catch(() => ({}));
+  if (!reply.ok) throw new Error(typeof body.detail === "string" ? body.detail : "The server couldn't finish this request.");
+  return body;
+}
+function show(body, addresses, title, about) {
+  result = body; images = addresses; chosen = 0; side = "board";
+  $("title").textContent = title;
+  $("about").textContent = `${about} Inspected in ${body.milliseconds} ms.`;
+  $("truthbox").hidden = !body.labels;
+  if (body.labels) $("truthname").textContent = `Marked in the dataset (${body.labels.length})`;
+  draw();
+  $("list").scrollTop = 0;
+}
+function press(id) {
+  for (const b of $("thumbs").children) b.setAttribute("aria-pressed", b.dataset.id === id);
+}
+async function openSample(s) {
+  const body = await ask("/api/samples/" + s.id);
+  press(s.id);
+  show(body, { board: `/api/samples/${s.id}/board.jpg`, reference: `/api/samples/${s.id}/reference.jpg` }, "Design " + s.design,
+    s.seen_in_training ? "The network trained on other images of this design." : "The network never trained on this design.");
+}
+function complain(message) {
+  $("problem").textContent = message;
+  $("problem").hidden = !message;
+}
+
+$("truth").onchange = draw;
+$("limit").oninput = draw;
+$("showboard").onclick = () => { side = "board"; draw(); };
+$("showreference").onclick = () => { side = "reference"; draw(); };
+for (const id of ["f1", "f2"]) $(id).onchange = () => {
+  const file = $(id).files[0], slot = $(id).parentElement;
+  slot.querySelector(".file").textContent = file ? file.name : "Choose or drop a file";
+  const small = file ? html("img") : document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  if (file) { small.src = URL.createObjectURL(file); small.alt = ""; }
+  slot.firstElementChild.replaceWith(small);
+  complain("");
+};
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  complain("");
+  $("send").disabled = true;
+  const board = $("f1").files[0], reference = $("f2").files[0], data = new FormData();
+  data.append("board", board);
+  data.append("reference", reference);
+  try {
+    const body = await ask("/api/inspect", { method: "POST", body: data });
+    press(null);
+    show(body, { board: URL.createObjectURL(board), reference: URL.createObjectURL(reference) }, "Your board", `${body.width} x ${body.height} pixels.`);
+    if (innerWidth < 1100) $("board").scrollIntoView();
+  } catch (problem) { complain(problem.message); }
+  $("send").disabled = false;
+};
+
+(async () => {
+  setup = await ask("/api/setup");
+  $("limit").min = setup.lowest;
+  $("limit").value = setup.threshold;
+  $("limitnote").textContent = `${percent(setup.threshold)} is the cut-off chosen during training.`;
+  for (const s of setup.samples) {
+    const b = html("button"), image = html("img");
+    b.type = "button"; b.dataset.id = s.id; b.setAttribute("aria-label", "Design " + s.design);
+    image.src = `/api/samples/${s.id}/board.jpg`; image.alt = "";
+    b.append(image, s.design);
+    b.onclick = () => openSample(s).catch(problem => { $("about").textContent = problem.message; });
+    $("thumbs").append(b);
+  }
+  await openSample(setup.samples[0]);
+})().catch(problem => { $("about").textContent = problem.message; });
+</script>
+</body>
+</html>

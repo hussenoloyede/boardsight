@@ -1,0 +1,1 @@
+Six image pairs from the test set of [DeepPCB](https://github.com/tangsanli5201/DeepPCB) by Tang et al., unchanged apart from the file names. The dataset's README asks that they be used for research only. They are the first pair of each board design, picked by `src/boardsight/samples.py`.

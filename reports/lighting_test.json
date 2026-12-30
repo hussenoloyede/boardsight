@@ -1,0 +1,103 @@
+{
+  "split": "test",
+  "images": 500,
+  "threshold": 0.45,
+  "lights": {
+    "full light": {
+      "before": {
+        "precision": 0.9841219434741187,
+        "recall": 0.9869426751592356,
+        "f1": 0.9855302909842582,
+        "missed": 41,
+        "false_alarms": 50
+      },
+      "after": {
+        "precision": 0.9841219434741187,
+        "recall": 0.9869426751592356,
+        "f1": 0.9855302909842582,
+        "missed": 41,
+        "false_alarms": 50
+      }
+    },
+    "60% light": {
+      "before": {
+        "precision": 0.9844444444444445,
+        "recall": 0.9875796178343949,
+        "f1": 0.9860095389507155,
+        "missed": 39,
+        "false_alarms": 49
+      },
+      "after": {
+        "precision": 0.9841219434741187,
+        "recall": 0.9869426751592356,
+        "f1": 0.9855302909842582,
+        "missed": 41,
+        "false_alarms": 50
+      }
+    },
+    "40% light": {
+      "before": {
+        "precision": 0.025,
+        "recall": 0.0003184713375796178,
+        "f1": 0.0006289308176100628,
+        "missed": 3139,
+        "false_alarms": 39
+      },
+      "after": {
+        "precision": 0.9841219434741187,
+        "recall": 0.9869426751592356,
+        "f1": 0.9855302909842582,
+        "missed": 41,
+        "false_alarms": 50
+      }
+    },
+    "20% light": {
+      "before": {
+        "precision": 0.025,
+        "recall": 0.0003184713375796178,
+        "f1": 0.0006289308176100628,
+        "missed": 3139,
+        "false_alarms": 39
+      },
+      "after": {
+        "precision": 0.9841219434741187,
+        "recall": 0.9869426751592356,
+        "f1": 0.9855302909842582,
+        "missed": 41,
+        "false_alarms": 50
+      }
+    },
+    "right edge at 30%": {
+      "before": {
+        "precision": 0.965938541281007,
+        "recall": 0.8308917197452229,
+        "f1": 0.8933401814757747,
+        "missed": 531,
+        "false_alarms": 92
+      },
+      "after": {
+        "precision": 0.9838095238095238,
+        "recall": 0.9869426751592356,
+        "f1": 0.9853736089030206,
+        "missed": 41,
+        "false_alarms": 51
+      }
+    },
+    "right edge at 10%": {
+      "before": {
+        "precision": 0.9592505854800937,
+        "recall": 0.6522292993630573,
+        "f1": 0.7764928909952606,
+        "missed": 1092,
+        "false_alarms": 87
+      },
+      "after": {
+        "precision": 0.9841219434741187,
+        "recall": 0.9869426751592356,
+        "f1": 0.9855302909842582,
+        "missed": 41,
+        "false_alarms": 50
+      }
+    }
+  }
+}
