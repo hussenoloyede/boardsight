@@ -108,10 +108,6 @@ Tests: `pytest`. They draw their own small boards, so they don't need the datase
 - Weigh mistakes by cost. A missed short matters more than a false alarm on a pin hole.
 - Drop the need for a reference, for lines that build many different boards.
 
-## How it was built
-
-I built this with an AI assistant, Claude, which wrote most of the code, including the light correction. I trained the network and ran the evaluation on my own PC.
-
 ## Data and licence
 
 Images: [DeepPCB](https://github.com/tangsanli5201/DeepPCB), from the paper "On-line PCB Defect Detector On A New PCB Defect Dataset" by Tang et al. The repository has an MIT licence, and its README asks that the data be used for research only. The code here is MIT.
